@@ -60,6 +60,7 @@
 
 # RIL
 /vendor/bin/secril_config_svc                                       u:object_r:vendor_secril_config_svc_exec:s0
+/(vendor|system/vendor)/bin/hw/sehradiomanager                      u:object_r:sehradiomanager_exec:s0
 /data/vendor/secradio(/.*)?                                         u:object_r:vendor_radio_data_file:s0
 /dev/umts_boot0                                                     u:object_r:radio_device:s0
 /dev/umts_ipc0                                                      u:object_r:radio_device:s0

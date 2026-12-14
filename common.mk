@@ -288,6 +288,7 @@ PRODUCT_PACKAGES += \
     android.hardware.radio.deprecated@1.0.vendor \
     android.hardware.radio@1.6.vendor \
     secril_config_svc \
+    sehradiomanager \
     libjsoncpp.vendor
 
 # Radio (IMS)
