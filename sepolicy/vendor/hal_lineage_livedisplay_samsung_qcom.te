@@ -10,3 +10,9 @@ binder_call(hal_lineage_livedisplay_samsung_qcom, servicemanager)
 # Mdnie-Knoten (mode, sensorRGB, power_reduce, outdoor) — genfscon siehe genfs_contexts
 allow hal_lineage_livedisplay_samsung_qcom sysfs_ski_display_writable:dir r_dir_perms;
 allow hal_lineage_livedisplay_samsung_qcom sysfs_ski_display_writable:file rw_file_perms;
+
+# Persisted default mode (/data/vendor/display/.displaymodedefault).
+# display_vendor_data_file is dedicated to /data/vendor/display; grant only
+# the constructor read and the setDisplayMode() rewrite operations.
+allow hal_lineage_livedisplay_samsung_qcom display_vendor_data_file:dir { search write add_name };
+allow hal_lineage_livedisplay_samsung_qcom display_vendor_data_file:file { getattr open read write create };

@@ -99,6 +99,9 @@
 /data/vendor/conn(/.*)?                                                         u:object_r:vendor_convergence_data_file:s0
 /mnt/vendor/efs/wifi(/.*)?                                                      u:object_r:wifi_efs_file:s0
 
+# LiveDisplay -- persisted default display mode
+/data/vendor/display(/.*)?                                                      u:object_r:display_vendor_data_file:s0
+
 # Touch-HAL (Phase 2: war ungelabelt -> init startete unter enforcing nicht)
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch-service\.samsung                 u:object_r:hal_lineage_touch_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.livedisplay-service\.samsung-qcom      u:object_r:hal_lineage_livedisplay_samsung_qcom_exec:s0
