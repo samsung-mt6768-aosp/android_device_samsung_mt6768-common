@@ -1,0 +1,8 @@
+# M32 only: libperfmgr's NodeLooper runs with UID 0 / GID 1000 (system) and
+# writes the powerhint.json nodes. The vendor touch/sysinput init scripts set
+# /sys/class/sec/tsp/cmd to system:radio 0664 on early-init and again on boot;
+# UID 0 is neither the owner nor in group radio, so writes fall back to
+# CAP_DAC_OVERRIDE (denied by neverallow). Keep the system owner and 0664 mode,
+# but move only the group to system after those boot-time chowns.
+on property:sys.boot_completed=1
+    chown system system /sys/class/sec/tsp/cmd

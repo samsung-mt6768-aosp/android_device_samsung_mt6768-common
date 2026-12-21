@@ -77,6 +77,14 @@ prebuilt_etc {
     system_ext_specific: true,
 }
 
+// M32 only: power HAL DAC fix for /sys/class/sec/tsp/cmd.
+prebuilt_etc {
+    name: "init.m32-power.rc",
+    src: "etc/init.m32-power.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}
+
 prebuilt_etc {
     name: "init_connectivity.rc",
     src: "etc/init_connectivity.rc",
