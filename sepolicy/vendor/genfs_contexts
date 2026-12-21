@@ -19,7 +19,9 @@ genfscon sysfs /devices/platform/11001000.auxadc/iio:device                     
 genfscon sysfs /devices/platform/1100d000.i2c6/i2c-6/6-0049/input/input7/enabled        u:object_r:sysfs_ski_touch_writable:s0
 genfscon sysfs /devices/virtual/sec/hall_ic/hall_detect                                 u:object_r:sysfs_sec:s0
 genfscon sysfs /devices/virtual/sec/tsp/cmd                                             u:object_r:sysfs_sec:s0
-genfscon sysfs /devices/virtual/sec/tsp/ear_detect_enable                               u:object_r:sysfs_sec:s0
+# Dedicated ear-detect node: only this node gets the narrow write label; the
+# generic command interface stays sysfs_sec.
+genfscon sysfs /devices/virtual/sec/tsp/ear_detect_enable                               u:object_r:sysfs_tsp_ear_detect:s0
 genfscon sysfs /devices/virtual/input/input3/name                                       u:object_r:sysfs_ss_writable:s0
 genfscon sysfs /devices/virtual/input/input5/name                                       u:object_r:sysfs_ss_writable:s0
 genfscon sysfs /devices/virtual/input/input10/name                                      u:object_r:sysfs_ss_writable:s0

@@ -18,4 +18,7 @@ allow vendor_init unlabeled:{
  } { getattr relabelfrom };
 
 allow vendor_init proc_dirty:file w_file_perms;
+# Vendor init chowns /sys/class/sec/tsp/ear_detect_enable from the vendor
+# sysinput rc (dedicated label); vendor_init has no setattr for it yet.
+allow vendor_init sysfs_tsp_ear_detect:file setattr;
 dontaudit vendor_init vendor_userdir_file:dir write;

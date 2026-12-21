@@ -5,6 +5,7 @@ type sysfs_sensor_writable, fs_type, sysfs_type;
 type sysfs_wifi_memdump, fs_type, sysfs_type;
 type vendor_radio_data_file, file_type, data_file_type;
 type sysfs_sec, fs_type, sysfs_type, mlstrustedobject;
+type sysfs_tsp_ear_detect, fs_type, sysfs_type;
 type vendor_convergence_data_file, file_type, data_file_type;
 type wifi_efs_file, file_type, efs_type, mlstrustedobject;
 type proc_kswapd_perftune_cpumask, fs_type, proc_type;
