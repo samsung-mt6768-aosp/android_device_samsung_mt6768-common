@@ -44,8 +44,10 @@ import java.util.Map;
 
 public class ProximityHelperService extends Service {
     private static final String TAG = "ProximityHelper";
-    private static final String TSP_CMD_PATH = "/sys/devices/virtual/sec/tsp/cmd";
-    private static final String PROXIMITY_STATE_PATH = "/sys/class/sec/tsp/cmd_result";
+    private static final String TSP_EAR_DETECT_PATH =
+            "/sys/devices/virtual/sec/tsp/ear_detect_enable";
+    private static final String TSP_EAR_DETECT_FALLBACK_PATH =
+            "/sys/class/sec/tsp/ear_detect_enable";
     
     private static final int POLL_INTERVAL_MS = 500;
 
@@ -76,6 +78,18 @@ public class ProximityHelperService extends Service {
     private boolean mForegroundAppIsSpecial = false;
     private boolean mScreenOn = true;
     private boolean mPollingActive = false;
+    private final EarDetectController mEarDetectController = new EarDetectController();
+    private final EarDetectController.Io mEarDetectIo = new EarDetectController.Io() {
+        @Override
+        public int read() {
+            return readEarDetect();
+        }
+
+        @Override
+        public boolean write(int value) {
+            return writeEarDetect(value);
+        }
+    };
 
     private final Runnable mPollRunnable = new Runnable() {
         @Override
@@ -220,7 +234,7 @@ public class ProximityHelperService extends Service {
                 Log.e(TAG, "Failed to unregister process observer", e);
             }
         }
-        writeTspCommand("ear_detect_enable,1");
+        mEarDetectController.release(mEarDetectIo);
     }
 
     @Override
@@ -254,30 +268,27 @@ public class ProximityHelperService extends Service {
             mPollingActive = true;
             mHandler.post(mPollRunnable);
             Log.i(TAG, "Started proximity state polling loop.");
-        } else if (!shouldPoll && mPollingActive) {
-            mPollingActive = false;
-            mHandler.removeCallbacks(mPollRunnable);
-            Log.i(TAG, "Stopped proximity state polling loop.");
+        } else if (!shouldPoll) {
+            if (mPollingActive) {
+                mPollingActive = false;
+                mHandler.removeCallbacks(mPollRunnable);
+                Log.i(TAG, "Stopped proximity state polling loop.");
+            }
+            if (mEarDetectController.release(mEarDetectIo) == 1) {
+                Log.i(TAG, "Released proximity override: restored ear_detect_enable=1");
+            }
         }
     }
 
     private void updateEarDetectState() {
         if (mAudioManager == null) return;
 
-        boolean isCallActiveOnEarpiece = isCallActiveOnEarpiece();
-
-        // 2. Read last TSP command from cmd_result
-        String cmdResult = readSysfs(PROXIMITY_STATE_PATH);
-        boolean isProximityHALActive = cmdResult != null && cmdResult.contains("ear_detect_enable,1");
-
-        // Active state should be triggered if:
-        // - We are in an active call routed to the earpiece AND the HAL wrote 1 (or we want to ensure 3 is written)
-        // - OR a whitelisted app is in the foreground AND the proximity sensor was activated by HAL (ear_detect_enable,1)
-        boolean shouldBeActive = (isCallActiveOnEarpiece || mForegroundAppIsSpecial) && isProximityHALActive;
-
-        if (shouldBeActive) {
-            Log.i(TAG, "Proximity activation (ED 1) detected on TSP. Overriding to ED 3. Last cmd: " + cmdResult);
-            writeTspCommand("ear_detect_enable,3");
+        boolean shouldBeActive = isCallActiveOnEarpiece() || (mForegroundAppIsSpecial && mScreenOn);
+        int written = mEarDetectController.update(shouldBeActive, mEarDetectIo);
+        if (written == 3) {
+            Log.i(TAG, "HAL ear_detect_enable=1 detected. Overriding to ear_detect_enable=3.");
+        } else if (written == 1) {
+            Log.i(TAG, "Proximity override ended. Restoring ear_detect_enable=1.");
         }
     }
 
@@ -316,30 +327,40 @@ public class ProximityHelperService extends Service {
         return false;
     }
 
-    private String readSysfs(String path) {
-        File file = new File(path);
-        if (!file.exists()) return null;
+    private int readEarDetect() {
+        File file = new File(TSP_EAR_DETECT_PATH);
+        if (!file.exists()) {
+            file = new File(TSP_EAR_DETECT_FALLBACK_PATH);
+        }
+        if (!file.exists()) {
+            Log.e(TAG, "TSP ear_detect_enable node not found!");
+            return -1;
+        }
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-            return reader.readLine();
-        } catch (IOException e) {
-            return null;
+            String value = reader.readLine();
+            return value == null ? -1 : Integer.parseInt(value.trim());
+        } catch (IOException | NumberFormatException e) {
+            Log.e(TAG, "Failed to read ear_detect_enable", e);
+            return -1;
         }
     }
 
-    private void writeTspCommand(String cmd) {
-        File file = new File(TSP_CMD_PATH);
+    private boolean writeEarDetect(int value) {
+        File file = new File(TSP_EAR_DETECT_PATH);
         if (!file.exists()) {
-            file = new File("/sys/class/sec/tsp/cmd");
+            file = new File(TSP_EAR_DETECT_FALLBACK_PATH);
         }
         if (!file.exists()) {
-            Log.e(TAG, "TSP command node not found!");
-            return;
+            Log.e(TAG, "TSP ear_detect_enable node not found!");
+            return false;
         }
         try (FileOutputStream fos = new FileOutputStream(file)) {
-            fos.write(cmd.getBytes());
-            Log.i(TAG, "Successfully wrote to TSP: " + cmd);
+            fos.write(Integer.toString(value).getBytes());
+            Log.i(TAG, "Successfully wrote ear_detect_enable=" + value);
+            return true;
         } catch (IOException e) {
-            Log.e(TAG, "Failed to write TSP command: " + cmd, e);
+            Log.e(TAG, "Failed to write ear_detect_enable=" + value, e);
+            return false;
         }
     }
 }

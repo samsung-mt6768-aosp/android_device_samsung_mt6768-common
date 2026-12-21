@@ -330,6 +330,12 @@ PRODUCT_PACKAGES += \
     init.target.rc \
     ueventd.mtk.rc
 
+# M32 only: adjust the TSP command node group for the Power HAL's DAC access.
+ifeq ($(TARGET_PRODUCT),lineage_m32)
+PRODUCT_PACKAGES += \
+    init.m32-power.rc
+endif
+
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
     ro.init.disable_verifier=true
 
