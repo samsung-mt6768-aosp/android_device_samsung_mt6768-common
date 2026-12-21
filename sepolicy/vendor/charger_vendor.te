@@ -1,0 +1,5 @@
+# Off-mode MediaTek health service runs in charger_vendor, not hal_health_default.
+# /sys/class/power_supply/battery/* is labeled sysfs_battery.
+allow charger_vendor sysfs_battery:dir r_dir_perms;
+allow charger_vendor sysfs_battery:file r_file_perms;
+allow charger_vendor sysfs_battery:lnk_file r_file_perms;
